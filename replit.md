@@ -1,44 +1,60 @@
-# [Project name]
+# GlamBook — Salon Booking App
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack salon booking app for iOS and Android with two roles: customers and salon owners.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/mobile run dev` — run the Expo mobile app
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string (auto-provisioned)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Mobile: Expo (React Native) with expo-router
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
+- Auth: JWT (bcryptjs + jsonwebtoken), stored in AsyncStorage
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — source-of-truth API contract
+- `lib/db/src/schema/` — DB schema (users, services, appointments, notifications)
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/api-server/src/middlewares/auth.ts` — JWT middleware
+- `artifacts/mobile/app/` — Expo Router screens
+- `artifacts/mobile/contexts/AuthContext.tsx` — auth state provider
+- `artifacts/mobile/constants/colors.ts` — design tokens (rose/pink palette)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- JWT auth stored in AsyncStorage; token getter registered globally via `setAuthTokenGetter`
+- Role-based navigation: users go to `(user-tabs)`, owners go to `(owner-tabs)` from the root index
+- Owner gets a notification row in the DB every time a user books or cancels
+- Payment is recorded as either "app" or "cash" after service completion
+- Services are owned by a specific owner; appointment is linked to that owner automatically on booking
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Customers**: Browse salon services by category, book appointments with date/time selection, cancel bookings, pay via app or cash after service
+- **Owners**: Dashboard with booking stats + live notifications, manage all bookings (confirm/complete/cancel), manage services (add/edit/delete), profile with revenue summary
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+_Populate as you build._
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after changing `openapi.yaml`
+- Always run `pnpm --filter @workspace/db run push` after changing DB schema
+- JWT_SECRET defaults to a hardcoded value; set `JWT_SECRET` env var in production
 
 ## Pointers
 
