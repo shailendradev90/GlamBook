@@ -35,8 +35,14 @@ export default function LoginScreen() {
     }
     try {
       const result = await loginMutation.mutateAsync({ data: { email: email.trim(), password } });
-      await setAuth(result.token, result.user as Parameters<typeof setAuth>[1]);
+      const user = result.user as Parameters<typeof setAuth>[1];
+      await setAuth(result.token, user);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (user.role === "owner") {
+        router.replace("/(owner-tabs)");
+      } else {
+        router.replace("/(user-tabs)");
+      }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? "Login failed. Please try again.";
       Alert.alert("Login failed", msg);

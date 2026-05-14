@@ -45,8 +45,14 @@ export default function RegisterScreen() {
       const result = await registerMutation.mutateAsync({
         data: { name: name.trim(), email: email.trim(), password, phone: phone.trim() || undefined, role },
       });
-      await setAuth(result.token, result.user as Parameters<typeof setAuth>[1]);
+      const user = result.user as Parameters<typeof setAuth>[1];
+      await setAuth(result.token, user);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (user.role === "owner") {
+        router.replace("/(owner-tabs)");
+      } else {
+        router.replace("/(user-tabs)");
+      }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? "Registration failed.";
       Alert.alert("Error", msg);
